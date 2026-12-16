@@ -1,0 +1,33 @@
+# Python environments and caches
+.venv/
+__pycache__/
+*.py[cod]
+.pytest_cache/
+.mypy_cache/
+.ruff_cache/
+
+# Local credentials and application state
+.streamlit/secrets.toml
+.env
+.env.*
+!.env.example
+
+# User-owned labels and uploaded CSVs stay local by default.
+# The small, public database snapshots already bundled with MatScope remain trackable.
+data/*.csv
+!data/materials_project_summary.csv
+!data/oqmd_summary.csv
+
+# Generated models, calculation requests, exports and logs
+runs/
+dft_jobs/
+*.log
+
+# Local/editor and archive artifacts
+.vscode/
+.idea/
+*.bak
+*.bak-*
+.DS_Store
+Thumbs.db
+dist/

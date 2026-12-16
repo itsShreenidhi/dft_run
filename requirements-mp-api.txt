@@ -1,0 +1,2 @@
+# Compatibility alias. Materials Project API support is now part of requirements.txt.
+-r requirements.txt
