@@ -1,6 +1,7 @@
 """Materials screening dashboard: dataset-first ML, with a future DFT seam."""
 from __future__ import annotations
 
+import os
 import re
 import json
 from datetime import datetime, timezone
@@ -18,8 +19,14 @@ from sklearn.metrics import mean_absolute_error, mean_squared_error, r2_score
 from ml_core import FEATURE_COLUMNS, composition_features, dft_batch_priority, evaluate_target, formula_elements, parse_formula, predict_spread, property_target_columns
 
 APP_DIR = Path(__file__).parent
-DATA_DIR = APP_DIR / "data"
-DATA_DIR.mkdir(exist_ok=True)
+STATE_DIR = Path(os.environ.get("MATSCOPE_STATE_DIR", APP_DIR))
+DATA_DIR = STATE_DIR / "data"
+DATA_DIR.mkdir(parents=True, exist_ok=True)
+if STATE_DIR.resolve() != APP_DIR.resolve():
+    for seed_file in (APP_DIR / "data").glob("*.csv"):
+        destination = DATA_DIR / seed_file.name
+        if not destination.exists():
+            shutil.copy2(seed_file, destination)
 PROFILES = {
     "Aerospace": {"Yield strength": "max", "Specific strength": "max", "Density": "min", "Elastic modulus": "max", "Operating temperature": "max"},
     "Defense": {"Yield strength": "max", "Hardness": "max", "Fracture toughness": "max", "Density": "min", "Specific strength": "max"},
@@ -287,7 +294,7 @@ def app():
                         er=bundle["external_validation"]; st.write(f"Independent set · {er['rows']} rows · MAE {er['mae']:.4g} · RMSE {er['rmse']:.4g} · R² {er['r2']:.3f}")
                 st.download_button("Export evaluation report",pd.DataFrame([{"application":bundle["application"],"target":bundle["target"],"objective":bundle["objective"],"n_train":bundle["n_train"],"n_test":bundle["n_test"],"heldout_MAE":bundle["mae"],"baseline_MAE":bundle["baseline_mae"],"heldout_RMSE":bundle["rmse"],"heldout_R2":bundle["r2"],"grouped_CV_MAE_mean":float(np.mean(bundle["cv_mae"])) if bundle["cv_mae"] else None,"trained_at":bundle["trained_at"]}]).to_csv(index=False),file_name="matscope_evaluation.csv",mime="text/csv")
                 if st.button("Save model and run to project"):
-                    models_dir=APP_DIR/"runs"; models_dir.mkdir(exist_ok=True)
+                    models_dir=STATE_DIR/"runs"; models_dir.mkdir(exist_ok=True)
                     stamp=datetime.now().strftime("%Y%m%d_%H%M%S")
                     run_path=models_dir/f"{stamp}_{re.sub(r'[^A-Za-z0-9_-]+','_',bundle['target'])}.joblib"
                     joblib.dump(bundle,run_path)
@@ -305,7 +312,7 @@ def app():
             st.dataframe(queue,width="stretch",hide_index=True)
             st.download_button("Download DFT shortlist",queue.to_csv(index=False),"dft_shortlist.csv","text/csv")
             if st.button("Save shortlist to project"):
-                runs=APP_DIR/"runs"; runs.mkdir(exist_ok=True)
+                runs=STATE_DIR/"runs"; runs.mkdir(exist_ok=True)
                 queue.to_csv(runs/f"dft_shortlist_{datetime.now().strftime('%Y%m%d_%H%M%S')}.csv",index=False)
                 st.success("Shortlist saved under runs/.")
         else:
@@ -335,7 +342,7 @@ def app():
                 qe_path=shutil.which("pw.x") or shutil.which("pw")
                 st.caption(f"Quantum ESPRESSO executable: {qe_path or 'not found on PATH'}")
                 if st.button("Prepare DFT request",type="primary",width="stretch",disabled=not _valid_formula(formula)):
-                    jobs=APP_DIR/"dft_jobs"; jobs.mkdir(exist_ok=True)
+                    jobs=STATE_DIR/"dft_jobs"; jobs.mkdir(exist_ok=True)
                     queued_row=queue[queue["formula"].astype(str)==formula].head(1).to_dict("records") if not queue.empty and "formula" in queue else []
                     request={"formula":formula,"xc":xc,"pseudopotential_family":pseudo,"stage":stage,"compute_profile":compute_profile,"queue_metadata":queued_row[0] if queued_row else None,"created_at":datetime.now(timezone.utc).isoformat(),"status":"prepared; execution requires a crystal structure, compatible pseudopotentials, and Quantum ESPRESSO"}
                     out=jobs/f"request_{datetime.now().strftime('%Y%m%d_%H%M%S')}.json"

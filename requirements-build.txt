@@ -1,0 +1,2 @@
+# Build-only dependency; application users do not need to install this separately.
+pyinstaller>=6.22,<7

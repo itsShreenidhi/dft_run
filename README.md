@@ -1,65 +1,116 @@
 # MatScope
 
-A local materials-screening dashboard for an undergraduate DFT/ML project. It helps organize public materials data, compare composition-based ML baselines, screen a finite candidate pool, and prepare a small, reviewable follow-up DFT queue.
+**An auditable, local-first workspace for materials data, machine-learning screening, and planning DFT follow-up.**
 
-MatScope is a research prototype. Its predictions do not certify engineering performance, and it does not currently launch Quantum ESPRESSO calculations.
+MatScope is an undergraduate research prototype built around a practical question: *which candidates are worth investigating next, and what evidence supports that choice?* It brings materials data, model evaluation, composition screening, and calculation planning into one small dashboard.
 
-## Launch as a local app on Windows
+> **Research scope:** MatScope helps rank and review candidates. It does not certify engineering properties, create Quantum ESPRESSO inputs, or execute DFT calculations. Mechanical-property predictions require relevant, labeled data with consistent units and conditions.
 
-1. Install Python 3.10 or newer and enable the Python launcher (`py`).
+## Research workflow
+
+![MatScope researcher-in-the-loop workflow](docs/assets/matscope-workflow.svg)
+
+1. **Curate** records from the bundled Materials Project and OQMD snapshots, fetch additional records, or upload a labeled CSV.
+2. **Evaluate** composition-based models with formula-grouped holdout and cross-validation; compare errors with a simple training-mean baseline.
+3. **Screen** a composition or search the loaded candidate pool against one or more target-property constraints.
+4. **Prioritize** a small, diverse candidate batch for possible follow-up calculations using prediction spread and composition novelty.
+5. **Validate and learn** by reviewing structures and calculation settings, then adding converged results with their provenance.
+
+![MatScope data and model architecture](docs/assets/matscope-architecture.svg)
+
+## What the dashboard includes
+
+| Area | Current capabilities |
+| --- | --- |
+| Data | Materials Project and OQMD fetch controls, bundled summary snapshots, labeled CSV upload, source IDs, and provenance summaries |
+| ML | Random Forest and Extra Trees comparison, formula-grouped validation, baseline comparison, uncertainty/spread cues, and saved runs |
+| Evaluation | R², MAE, median absolute error, RMSE, explained variance, sMAPE, grouped CV, parity and residual plots |
+| Screening | Direct composition prediction, reverse search over loaded candidates, application profiles, multi-property constraints, and element filters |
+| Research outputs | Run history, CSV exports, DFT shortlist, and JSON request manifests |
+| Interface | Simple mode for the main workflow and Researcher mode for diagnostics, provenance, and split controls |
+
+The application profiles (Aerospace, Defense, Formula 1, and Healthcare) organize screening priorities. They do not imply that the bundled data contains valid strength, hardness, stiffness, biocompatibility, or other application-specific labels.
+
+## Start on Windows
+
+### Run from source
+
+1. Install Python 3.10 or newer with the Python launcher (`py`).
 2. Double-click `start_matscope.bat`.
-3. The first launch creates a project-local `.venv`, installs dependencies, and opens the dashboard in your browser. Later launches reuse that environment.
-4. The app binds to `127.0.0.1` and is accessible only on your computer. Keep the terminal window open while using it; close it to stop the server.
+3. On first launch, the script creates a project-local `.venv`, installs dependencies there, and opens the dashboard in your browser.
 
-To refresh or repair the project environment, run `setup_matscope.bat`. To launch manually from PowerShell:
+The app binds to `127.0.0.1` and is accessible only from your computer. Keep the terminal window open while using it; closing it stops the local server. The setup does not modify the system Python installation.
+
+To repair the local environment, run `setup_matscope.bat`. To launch manually from PowerShell:
 
 ```powershell
 .\.venv\Scripts\python.exe -m streamlit run app.py --server.address 127.0.0.1
 ```
 
-The launcher does not modify the system Python installation. It creates `.venv` inside this project folder.
+### Run the packaged app
 
-## Workflow
+A prebuilt Windows one-folder package is produced at `release-dist/MatScope/MatScope.exe` after running `build_matscope_exe.bat`. Keep the complete `MatScope` folder together; the executable depends on the bundled `_internal` files. The target computer does not need Python installed.
 
-1. **Load data:** use the bundled MP/OQMD summary snapshots, fetch more records from either source, or upload a labeled CSV. The Materials Project fetch requires an API key.
-2. **Train:** select one or more numeric property labels. MatScope excludes database IDs and groups scaled-equivalent formulas by normalized composition before splitting.
-3. **Review:** compare Random Forest and Extra Trees using grouped cross-validation, then inspect held-out R², MAE, median absolute error, RMSE, explained variance, sMAPE, and a training-mean baseline. Researcher view adds parity/residual plots, split controls, external validation and exports.
-4. **Screen:** predict a composition or reverse-search the loaded candidate pool using one or more trained property constraints. Element filters are available in Researcher view.
-5. **Queue DFT follow-up:** rank a small batch using model spread across selected targets and composition novelty. Export or save the queue, check structures/phases, and prepare JSON calculation requests from the DFT shortlist view.
-6. **Iterate:** append converged results with consistent units, structures, calculation settings and provenance; retrain and compare against a frozen holdout.
-
-The default **Simple** view hides diagnostics and researcher controls. Choose **Researcher** in the sidebar to see data provenance, the raw dataset preview, model diagnostics, split controls and candidate element filters.
+The packaged app stores datasets, saved runs, and DFT request manifests under `%LOCALAPPDATA%\MatScope`, separate from the program files. The EXE is not code-signed, so Windows may display its standard warning when the folder is downloaded from another computer.
 
 ## Materials Project API key
 
-Open **Materials Project key** in the app and paste your key. Choose session-only use or Windows Credential Manager storage. The app never puts the key in the repository. Do not paste API keys into source files, CSVs, screenshots or Git commits.
+In the dashboard, open **Materials Project key** and paste your key. You can keep it for the current session or save it in Windows Credential Manager. The application does not write the key to the repository. Never place credentials in source files, CSVs, screenshots, or commits.
 
-To rotate dependencies from PowerShell, run:
+OQMD can be queried without an API key. Database availability and result counts depend on the upstream services and query limits.
+
+## Use your own labeled data
+
+Upload a CSV with a `formula`, `composition`, or `material_formula` column and one or more numeric target columns. Keep the units and measurement or calculation conditions explicit and consistent. Useful provenance fields include source, material ID, structure or prototype, method, temperature, processing, and test method.
+
+The app cannot learn a mechanical target that is absent from the labels. Materials Project and OQMD descriptors such as density, band gap, formation energy, and energy above hull are not substitutes for yield strength, Young's modulus, hardness, fatigue, toughness, corrosion, or biocompatibility measurements.
+
+See [data/README.md](data/README.md) for the CSV schema, source notes, and data-quality guidance.
+
+## Modeling and scientific limitations
+
+- Features currently describe elemental composition. They do not encode crystal structure, phase, defects, magnetism, processing, heat treatment, microstructure, or test conditions.
+- Grouping equivalent normalized formulas prevents duplicate compositions crossing validation folds. It does not prove generalization to unseen elements or alloy families.
+- R² depends on target spread and split. Read errors in target units, compare with the baseline, and inspect held-out plots before using rankings.
+- Tree-to-tree spread and candidate priority are uncalibrated heuristics, not confidence intervals, DFT wall-time estimates, or guaranteed compute savings.
+- The DFT shortlist creates a reviewable request manifest. A researcher still needs to select and inspect structures, choose pseudopotentials and convergence settings, run the DFT code, and validate results.
+
+Read the [research review](docs/RESEARCH_REVIEW.md) for the project assessment and a recommended undergraduate scope.
+
+## Development
+
+Install or refresh runtime dependencies in the project environment:
 
 ```powershell
 .\.venv\Scripts\python.exe -m pip install -r requirements.txt
 ```
 
-`requirements-mp-api.txt` remains as a compatibility alias; MP API support is included in the main requirements so the fetch UI works after the normal setup.
-
-## Data and scientific limits
-
-- The bundled summary snapshots are small public-database pulls and remain unchanged by this packaging work. Their source IDs and database names are retained. Future user uploads are ignored by Git by default; commit only data you have the right to redistribute.
-- MP/OQMD density, formation energy, energy above hull and band gap are not strength, Young's modulus, stiffness, hardness, fatigue or toughness measurements. Those predictions require real, consistently measured or calculated target labels and units.
-- The current features use elemental composition only. Crystal structure, polymorph, defects, magnetic state, processing, heat treatment, microstructure, temperature and test method are not encoded.
-- Grouped holdout/CV prevents equivalent normalized compositions from crossing folds, but does not prove generalization to new element systems. R² depends on target spread and split; MAE/RMSE are in target units. Percentage metrics may mislead near zero.
-- Tree-to-tree spread and DFT queue priority are uncalibrated triage signals, not confidence intervals or guaranteed compute savings. Formula-only novelty does not distinguish structures or orderings.
-- The DFT view saves a request manifest; it does not create input files or run QE. Actual calculation needs QE, a selected crystal structure, compatible pseudopotential files and validated convergence settings. Formula-unit atom count is not a wall-time estimate.
-
-See [data/README.md](data/README.md) for dataset guidance and [docs/RESEARCH_REVIEW.md](docs/RESEARCH_REVIEW.md) for the project critique and recommended compute-aware research loop.
-
-## Verify locally
+Build the Windows package:
 
 ```powershell
-.\.venv\Scripts\python.exe -m py_compile app.py ml_core.py tests\test_ml_core.py
+build_matscope_exe.bat
+```
+
+Run the existing checks:
+
+```powershell
+.\.venv\Scripts\python.exe -m py_compile app.py ml_core.py tests\test_ml_core.py matscope_launcher.py
 .\.venv\Scripts\python.exe -m unittest discover -s tests
 ```
 
-## Git preparation
+Project layout:
 
-`.gitignore` excludes virtual environments, secrets, model runs, DFT job requests, backups and user-uploaded CSVs. It permits the two existing source database snapshots. Review `git status` before committing and never commit credentials or data you cannot redistribute. No remote, commit or push is configured by the launcher.
+```text
+app.py                         Streamlit dashboard
+ml_core.py                     Composition features and model evaluation
+data/                          Bundled database snapshots and data guidance
+docs/                          Research review and README illustrations
+tests/                         ML core tests
+MatScope.spec                  PyInstaller one-folder build definition
+start_matscope.bat             Local source launcher
+build_matscope_exe.bat          Windows executable build
+```
+
+## License
+
+This project is distributed under the [Apache License 2.0](LICENSE).

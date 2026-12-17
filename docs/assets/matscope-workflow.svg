@@ -1,0 +1,22 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="330" viewBox="0 0 1200 330" role="img" aria-labelledby="title desc">
+  <title id="title">MatScope research workflow</title>
+  <desc id="desc">Curate data, train and validate models, screen candidate materials, prioritize DFT follow-up, and feed results back into the dataset.</desc>
+  <defs>
+    <linearGradient id="bg" x1="0" x2="1" y1="0" y2="1"><stop stop-color="#f7f9fc"/><stop offset="1" stop-color="#edf3fb"/></linearGradient>
+    <filter id="shadow" x="-20%" y="-20%" width="140%" height="150%"><feDropShadow dx="0" dy="5" stdDeviation="7" flood-color="#19304d" flood-opacity=".10"/></filter>
+    <marker id="arrow" markerWidth="9" markerHeight="9" refX="7" refY="4.5" orient="auto"><path d="M0 0 9 4.5 0 9z" fill="#7890aa"/></marker>
+  </defs>
+  <rect width="1200" height="330" rx="24" fill="url(#bg)"/>
+  <text x="48" y="50" font-family="Arial,sans-serif" font-size="13" font-weight="700" letter-spacing="2" fill="#5271b8">A RESEARCHER-IN-THE-LOOP WORKFLOW</text>
+  <text x="48" y="82" font-family="Arial,sans-serif" font-size="23" font-weight="700" fill="#17283d">Spend calculations where they add evidence</text>
+  <g font-family="Arial,sans-serif" filter="url(#shadow)">
+    <g transform="translate(48 126)"><rect width="195" height="132" rx="16" fill="#fff"/><circle cx="31" cy="32" r="17" fill="#e8efff"/><text x="31" y="38" text-anchor="middle" font-size="16" font-weight="700" fill="#4968c4">01</text><text x="22" y="73" font-size="17" font-weight="700" fill="#1a2b40">Curate</text><text x="22" y="98" font-size="12" fill="#617287">Public data + labeled</text><text x="22" y="116" font-size="12" fill="#617287">measurements, with units</text></g>
+    <g transform="translate(292 126)"><rect width="195" height="132" rx="16" fill="#fff"/><circle cx="31" cy="32" r="17" fill="#e7f6f1"/><text x="31" y="38" text-anchor="middle" font-size="16" font-weight="700" fill="#27856d">02</text><text x="22" y="73" font-size="17" font-weight="700" fill="#1a2b40">Evaluate</text><text x="22" y="98" font-size="12" fill="#617287">Grouped holdout + CV</text><text x="22" y="116" font-size="12" fill="#617287">against simple baselines</text></g>
+    <g transform="translate(536 126)"><rect width="195" height="132" rx="16" fill="#fff"/><circle cx="31" cy="32" r="17" fill="#fff2df"/><text x="31" y="38" text-anchor="middle" font-size="16" font-weight="700" fill="#b47729">03</text><text x="22" y="73" font-size="17" font-weight="700" fill="#1a2b40">Screen</text><text x="22" y="98" font-size="12" fill="#617287">Composition predictions</text><text x="22" y="116" font-size="12" fill="#617287">+ property constraints</text></g>
+    <g transform="translate(780 126)"><rect width="195" height="132" rx="16" fill="#fff"/><circle cx="31" cy="32" r="17" fill="#f3eaff"/><text x="31" y="38" text-anchor="middle" font-size="16" font-weight="700" fill="#815ab1">04</text><text x="22" y="73" font-size="17" font-weight="700" fill="#1a2b40">Prioritize</text><text x="22" y="98" font-size="12" fill="#617287">Review diverse candidates</text><text x="22" y="116" font-size="12" fill="#617287">for possible DFT follow-up</text></g>
+    <g transform="translate(1024 126)"><rect width="132" height="132" rx="16" fill="#fff"/><circle cx="31" cy="32" r="17" fill="#e8f3f7"/><text x="31" y="38" text-anchor="middle" font-size="16" font-weight="700" fill="#32738a">05</text><text x="19" y="73" font-size="16" font-weight="700" fill="#1a2b40">Learn</text><text x="19" y="98" font-size="11" fill="#617287">Add validated</text><text x="19" y="116" font-size="11" fill="#617287">results + retrain</text></g>
+  </g>
+  <g stroke="#7890aa" stroke-width="2" marker-end="url(#arrow)"><path d="M250 192h32"/><path d="M494 192h32"/><path d="M738 192h32"/><path d="M982 192h32"/></g>
+  <path d="M1090 273v25H144v-25" fill="none" stroke="#95a8bb" stroke-width="2" stroke-dasharray="5 6" marker-end="url(#arrow)"/>
+  <text x="600" y="317" text-anchor="middle" font-family="Arial,sans-serif" font-size="12" fill="#617287">DFT is an external validation step to be added after structure and convergence settings are reviewed</text>
+</svg>

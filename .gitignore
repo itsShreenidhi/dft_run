@@ -31,3 +31,5 @@ dft_jobs/
 .DS_Store
 Thumbs.db
 dist/
+release-dist/
+build/
